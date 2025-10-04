@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat Adventure Quest</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: #ffd6e8;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        body.theme-intro {
+            background: linear-gradient(135deg, #ffd6e8 0%, #ffb5d5 50%, #ffd6e8 100%);
+        }
+
+        body.theme-matheran {
+            background: linear-gradient(180deg, #c8e6c9 0%, #a5d6a7 30%, #81c784 70%, #66bb6a 100%);
+        }
+
+        body.theme-gym {
+            background: linear-gradient(180deg, #fff9c4 0%, #fff59d 50%, #ffee58 100%);
+        }
+
+        body.theme-concert {
+            background: linear-gradient(135deg, #e1bee7 0%, #ce93d8 50%, #ba68c8 100%);
+        }
+
+        body.theme-sofa {
+            background: linear-gradient(135deg, #ffccbc 0%, #ffab91 50%, #ff8a65 100%);
+        }
+
+        body.theme-success {
+            background: radial-gradient(circle at center, #fff9c4 0%, #ffd54f 60%, #ffca28 100%);
+        }
+
+        /* Floating elements */
+        .scene-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .scene-overlay.active {
+            opacity: 1;
+        }
+
+        .matheran-overlay::before {
+            content: '🌸';
+            position: absolute;
+            top: 15%;
+            left: 10%;
+            font-size: 4em;
+            opacity: 0.3;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .matheran-overlay::after {
+            content: '🦋';
+            position: absolute;
+            bottom: 20%;
+            right: 12%;
+            font-size: 3em;
+            opacity: 0.4;
+            animation: float 5s ease-in-out infinite reverse;
+        }
+
+        .gym-overlay::before {
+            content: '⚡';
+            position: absolute;
+            top: 10%;
+            right: 15%;
+            font-size: 5em;
+            opacity: 0.2;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .concert-overlay::before {
+            content: '🎵';
+            position: absolute;
+            top: 20%;
+            left: 15%;
+            font-size: 4em;
+            opacity: 0.3;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .concert-overlay::after {
+            content: '🎸';
+            position: absolute;
+            bottom: 20%;
+            right: 15%;
+            font-size: 5em;
+            opacity: 0.2;
+            animation: float 5s ease-in-out infinite reverse;
+        }
+
+        .sofa-overlay::before {
+            content: '💕';
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            font-size: 4em;
+            opacity: 0.3;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        .sofa-overlay::after {
+            content: '✨';
+            position: absolute;
+            bottom: 15%;
+            right: 20%;
+            font-size: 3em;
+            opacity: 0.4;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.4; transform: rotate(0deg); }
+            50% { opacity: 0.8; transform: rotate(180deg); }
+        }
+
+        /* Floating hearts */
+        .heart {
+            position: fixed;
+            font-size: 2em;
+            opacity: 0.6;
+            animation: floatUp 6s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes floatUp {
+            0% { bottom: -50px; opacity: 0.6; }
+            100% { bottom: 110vh; opacity: 0; }
+        }
+
+        .container {
+            max-width: 850px;
+            width: 90%;
+            padding: 50px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 4px solid #ffb5d5;
+            animation: fadeIn 1s ease-in;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page {
+            display: none;
+            animation: slideIn 0.7s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 25px;
+            color: #ff69b4;
+            text-shadow: 2px 2px 4px rgba(255, 105, 180, 0.3);
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .quote {
+            font-size: 1.25em;
+            font-style: italic;
+            margin: 30px 0;
+            padding: 25px;
+            border-left: 4px solid #ff69b4;
+            background: rgba(255, 182, 193, 0.3);
+            text-align: center;
+            line-height: 1.7;
+            border-radius: 10px;
+        }
+
+        .question {
+            font-size: 1.25em;
+            margin-bottom: 35px;
+            line-height: 1.9;
+            color: #444;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-top: 35px;
+        }
+
+        .option {
+            padding: 22px;
+            background: linear-gradient(135deg, #fff 0%, #ffe6f0 100%);
+            border: 3px solid #ffb5d5;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            line-height: 1.6;
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.2);
+        }
+
+        .option:hover {
+            background: linear-gradient(135deg, #ffe6f0 0%, #ffd6e8 100%);
+            border-color: #ff69b4;
+            transform: translateX(15px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(255, 105, 180, 0.3);
+        }
+
+        button {
+            padding: 18px 50px;
+            font-size: 1.3em;
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 5px 20px rgba(255, 105, 180, 0.4);
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #ff1493, #ff69b4);
+            transform: scale(1.08);
+            box-shadow: 0 8px 30px rgba(255, 105, 180, 0.5);
+        }
+
+        .cat-surprise {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 1000;
+            animation: catPop 1.2s ease-out forwards;
+            pointer-events: none;
+            text-align: center;
+            font-size: 12em;
+            filter: drop-shadow(0 0 30px rgba(255, 182, 193, 0.8));
+        }
+
+        @keyframes catPop {
+            0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); }
+            40% { transform: translate(-50%, -50%) scale(1.4) rotate(15deg); }
+            60% { transform: translate(-50%, -50%) scale(1.2) rotate(-10deg); }
+            100% { transform: translate(-50%, -50%) scale(0) rotate(0deg); }
+        }
+
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 45px 70px;
+            border-radius: 30px;
+            border: 4px solid #ff69b4;
+            font-size: 1.6em;
+            text-align: center;
+            z-index: 998;
+            display: none;
+            color: #ff1493;
+            animation: successPop 0.6s ease-out;
+            box-shadow: 0 0 40px rgba(255, 105, 180, 0.5);
+        }
+
+        @keyframes successPop {
+            from { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .letter-cover {
+            width: 320px;
+            height: 220px;
+            background: linear-gradient(135deg, #ff69b4 0%, #ff1493 100%);
+            margin: 40px auto;
+            border-radius: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 12px 35px rgba(255, 105, 180, 0.4);
+            position: relative;
+            border: 4px solid #ff69b4;
+        }
+
+        .letter-cover:hover {
+            transform: scale(1.08) rotate(3deg);
+            box-shadow: 0 18px 50px rgba(255, 105, 180, 0.6);
+        }
+
+        .letter-cover p {
+            font-size: 1.6em;
+            font-weight: bold;
+            text-align: center;
+            line-height: 1.5;
+            color: white;
+        }
+
+        .letter-content {
+            display: none;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .letter-content.show {
+            display: block;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .letter-content img {
+            max-width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(255, 105, 180, 0.3);
+            border: 4px solid #ff69b4;
+        }
+
+        .couple-photo {
+            max-width: 400px;
+            width: 80%;
+            margin: 30px auto;
+            display: block;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.3);
+            border: 4px solid #ff69b4;
+        }
+
+        .final-message {
+            font-size: 1.3em;
+            line-height: 1.9;
+            margin-bottom: 25px;
+            text-align: center;
+            color: #444;
+        }
+
+        .oops-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 182, 193, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: popIn 0.4s;
+        }
+
+        .oops-popup.active {
+            display: flex;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .oops-content {
+            background: white;
+            padding: 40px;
+            border-radius: 30px;
+            border: 4px solid #ff69b4;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .oops-text {
+            font-size: 2em;
+            color: #ff69b4;
+            margin-bottom: 20px;
+        }
+
+        .oops-emoji {
+            font-size: 5em;
+            margin-bottom: 20px;
+            animation: wiggle 0.5s;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        .close-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.3);
+        }
+
+        .close-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .intro-text {
+            text-align: center;
+            font-size: 1.2em;
+            margin: 25px 0;
+            line-height: 1.7;
+            color: #555;
+        }
+    </style>
+</head>
+<body class="theme-intro">
+    <div class="scene-overlay" id="sceneOverlay"></div>
+    <div id="heartsContainer"></div>
+
+    <audio id="meowSound" preload="auto">
+        <source src="meow.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container">
+        <div class="page active" id="page0">
+            <h1>🐱 CAT ADVENTURE QUEST 🐱</h1>
+            <div class="quote">
+                "Meow meow! Help me find my way back home through four adorable adventures! Show me you're the smartest cat whisperer ever! 😺"
+            </div>
+            <p class="intro-text">
+                A tiny kitten got lost on an adventure and needs YOUR help to get back home! Guide the kitty through four fun challenges. Choose wisely and help our furry friend make it back safely! 🐾✨
+            </p>
+            <button onclick="startGame()">Let's Help Kitty! 🐾</button>
+        </div>
+
+        <div class="page" id="page1">
+            <h1>Lost in the Forest Trail!</h1>
+            <div class="question">
+                Our little kitty woke up on a beautiful forest trail. There are colorful flowers everywhere and butterflies dancing around! But wait... which way leads home? The kitty sees a scenic view ahead, a meadow full of flowers to the left, and can hear voices from a road downhill to the right. Where should kitty go?
+            </div>
+            <div class="options">
+                <div class="option" onclick="wrongAnswer()">🏔️ Go to the viewpoint - Maybe kitty can see home from up there!</div>
+                <div class="option" onclick="correctAnswer(2, 'matheran')">🛣️ Follow the voices to the road - People can help kitty get home!</div>
+                <div class="option" onclick="wrongAnswer()">🌸 Play in the flower meadow - So pretty and fun!</div>
+                <div class="option" onclick="wrongAnswer()">🐾 Keep walking the trail - Adventure awaits!</div>
+            </div>
+        </div>
+
+        <div class="page" id="page2">
+            <h1>The Fun Playground!</h1>
+            <div class="question">
+                Yay! Some nice people showed kitty to a playground with swings and slides! But oh no, kitty accidentally wandered into the storage shed and the door closed! It's full of sports equipment and colorful balls. There's a small window, some climbing ropes, and a door that seems stuck. How can kitty escape to continue the journey home?
+            </div>
+            <div class="options">
+                <div class="option" onclick="wrongAnswer()">🎾 Play with all the colorful balls - They look so fun!</div>
+                <div class="option" onclick="correctAnswer(3, 'gym')">🪟 Climb up to the window and squeeze through - Cats are flexible!</div>
+                <div class="option" onclick="wrongAnswer()">🧗 Practice climbing the ropes - Good exercise!</div>
+                <div class="option" onclick="wrongAnswer()">😴 Take a nap and wait - Someone will come eventually!</div>
+            </div>
+        </div>
+
+        <div class="page" id="page3">
+            <h1>The Music Festival! 🎵</h1>
+            <div class="question">
+                Kitty squeezed through the window and found a big music festival! There are colorful lights, upbeat music playing, and lots of happy people! But it's so crowded and noisy. Kitty sees the backstage area, a food stall with yummy smells, some stairs going up to the balcony, and a side exit with a glowing sign. Which way should kitty go to get closer to home?
+            </div>
+            <div class="options">
+                <div class="option" onclick="wrongAnswer()">🎤 Sneak backstage - Maybe meet some cool musicians!</div>
+                <div class="option" onclick="wrongAnswer()">🍜 Check out the food stall - Kitty is hungry!</div>
+                <div class="option" onclick="wrongAnswer()">🎪 Climb to the balcony - Better view of everything!</div>
+                <div class="option" onclick="correctAnswer(4, 'concert')">🚪 Take the side exit - The sign says "Way Out"!</div>
+            </div>
+        </div>
+
+        <div class="page" id="page4">
+            <h1>Almost Home! 🏠</h1>
+            <div class="question">
+                OMG! Kitty finally made it to a familiar street and sees a cozy house that looks like home! Kitty rushes inside and jumps onto the comfy sofa. Everything smells right! But wait... something's odd. There's a toy mouse on the table, treats in a bowl, and a cozy blanket. But the door just closed behind kitty! Where should kitty look first to make sure this is really home and find the family?
+            </div>
+            <div class="options">
+                <div class="option" onclick="wrongAnswer()">😺 Curl up on the sofa and sleep - So tired from the adventure!</div>
+                <div class="option" onclick="wrongAnswer()">🐭 Play with the toy mouse - It looks so fun!</div>
+                <div class="option" onclick="correctAnswer(5, 'sofa')">🔍 Look under the sofa cushions - Kitty remembers hiding toys there!</div>
+                <div class="option" onclick="wrongAnswer()">🍖 Eat all the treats - Yummy yummy!</div>
+            </div>
+        </div>
+
+        <div class="page" id="page5">
+            <h1> KITTY MADE IT HOME! 🎉</h1>
+            <div class="final-message">
+                YOU DID IT! You helped the little kitty navigate through the forest trail, escape the playground shed, find the way out of the music festival, and finally make it back home safely! 🐱✨
+                <br><br>
+                Just like how you'd never leave a cute kitty lost, you also guided our furry friend with your smart choices. you were the purrfect guide! 😸
+            </div>
+            
+            <!-- Photo of him with cat -->
+            <div style="text-align: center; margin: 40px 0;">
+                <img src="cutu.jpg" class="couple-photo" alt="You and Kitty" style="margin-bottom: 15px;">
+                <p style="font-size: 1.3em; color: #ff69b4; font-style: italic; margin-top: 15px;">
+                    "Look! The kitty found its favorite human!💕"
+                </p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <p style="font-size: 1.2em; color: #666; line-height: 1.8;">
+                    Speaking of finding home...
+                    <br>
+                    The kitty has something special for you his homie...
+                </p>
+            </div>
+            
+            <div class="letter-cover" id="letterCover" onclick="openLetter()">
+                <p>💌<br>Special Gift<br>For You!</p>
+            </div>
+            <div class="letter-content" id="letterContent">
+                <img src="Letter.jpg" alt="Your Letter">
+                <p style="margin-top: 25px; font-size: 0.95em; color: #888;">
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="success-message" id="successMsg"></div>
+    <div class="oops-popup" id="oopsPopup">
+        <div class="oops-content">
+            <div class="oops-emoji">😿</div>
+            <div class="oops-text">Oopsie! Wrong way!</div>
+            <p style="margin: 20px 0; font-size: 1.2em;">The kitty got confused! Let's try again!</p>
+            <button class="close-btn" onclick="closeOops()">Try Again! 🐾</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+
+        const catMessages = [
+            "Purrfect choice! The kitty is so happy! 😸",
+            "Meow-velous! You're so smart! 🐱",
+            "Great job! Kitty gives you head bumps! 😺",
+            "Amazing! You're the best cat helper ever! 😻"
+        ];
+
+        function setTheme(theme) {
+            document.body.className = `theme-${theme}`;
+        }
+
+        function setSceneOverlay(scene) {
+            const overlay = document.getElementById('sceneOverlay');
+            overlay.className = 'scene-overlay active';
+            
+            if (scene === 'matheran') {
+                overlay.className = 'scene-overlay matheran-overlay active';
+            } else if (scene === 'gym') {
+                overlay.className = 'scene-overlay gym-overlay active';
+            } else if (scene === 'concert') {
+                overlay.className = 'scene-overlay concert-overlay active';
+            } else if (scene === 'sofa') {
+                overlay.className = 'scene-overlay sofa-overlay active';
+            } else {
+                overlay.className = 'scene-overlay';
+            }
+        }
+
+        function addFloatingHearts(count) {
+            const container = document.getElementById('heartsContainer');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = ['💖', '💕', '💗', '💝'][Math.floor(Math.random() * 4)];
+                heart.style.left = (Math.random() * 100) + '%';
+                heart.style.animationDelay = (Math.random() * 6) + 's';
+                heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                container.appendChild(heart);
+            }
+        }
+
+        function startGame() {
+            nextPage(1);
+        }
+
+        function nextPage(pageNum) {
+            document.getElementById('page' + currentPage).classList.remove('active');
+            currentPage = pageNum;
+            document.getElementById('page' + pageNum).classList.add('active');
+            
+            if (pageNum === 0) {
+                setTheme('intro');
+                setSceneOverlay('');
+                addFloatingHearts(5);
+            } else if (pageNum === 1) {
+                setTheme('matheran');
+                setSceneOverlay('matheran');
+                addFloatingHearts(6);
+            } else if (pageNum === 2) {
+                setTheme('gym');
+                setSceneOverlay('gym');
+                addFloatingHearts(4);
+            } else if (pageNum === 3) {
+                setTheme('concert');
+                setSceneOverlay('concert');
+                addFloatingHearts(7);
+            } else if (pageNum === 4) {
+                setTheme('sofa');
+                setSceneOverlay('sofa');
+                addFloatingHearts(5);
+            } else if (pageNum === 5) {
+                setTheme('success');
+                setSceneOverlay('');
+                addFloatingHearts(10);
+            }
+        }
+
+        function correctAnswer(nextPageNum, scene) {
+            showCat();
+            showSuccess();
+            //playCatSound();
+            playMeowSound();
+
+            setTimeout(() => {
+                nextPage(nextPageNum);
+            }, 2500);
+        }
+
+        function wrongAnswer() {
+            showOops();
+        }
+
+        function showOops() {
+            const popup = document.getElementById('oopsPopup');
+            popup.classList.add('active');
+        }
+
+        function closeOops() {
+            const popup = document.getElementById('oopsPopup');
+            popup.classList.remove('active');
+        }
+
+        /*function playCatSound() {
+            // Try to play the uploaded meow sound first
+            const audioElement = document.getElementById('catMeowSound');
+            if (audioElement && audioElement.src && audioElement.src !== window.location.href) {
+                audioElement.currentTime = 0;
+                audioElement.play().catch(e => {
+                    console.log('Audio play failed, using backup sound');
+                    playBackupSound();
+                });
+            } else {
+                // Fallback to generated sound if no audio file is provided
+                playBackupSound();
+            }
+        }*/
+        function playMeowSound() {
+            const meowAudio = document.getElementById('meowSound');
+            if (meowAudio) {
+                meowAudio.currentTime = 0;
+                meowAudio.volume = 0.6;
+                meowAudio.play().catch(e => {
+                    console.log('Meow sound play failed:', e);
+                });
+            }
+        }
+
+        /*function playBackupSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 900;
+            oscillator.type = 'sine';
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+        }*/
+
+        function showCat() {
+            const cats = ['🐱', '😸', '😺', '😻', '🐈', '😹', '😽'];
+            const cat = document.createElement('div');
+            cat.className = 'cat-surprise';
+            cat.textContent = cats[Math.floor(Math.random() * cats.length)];
+            document.body.appendChild(cat);
+            
+            setTimeout(() => cat.remove(), 1200);
+        }
+
+        function showSuccess() {
+            const msg = document.getElementById('successMsg');
+            msg.textContent = catMessages[Math.floor(Math.random() * catMessages.length)];
+            msg.style.display = 'block';
+            setTimeout(() => {
+                msg.style.display = 'none';
+            }, 2000);
+        }
+
+        function openLetter() {
+            document.getElementById('letterCover').style.display = 'none';
+            document.getElementById('letterContent').classList.add('show');
+        }
+
+        setTheme('intro');
+        addFloatingHearts(5);
+    </script>
+</body>
+</html>
